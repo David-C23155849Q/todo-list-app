@@ -1,16 +1,29 @@
 import 'package:flutter/material.dart';
-import 'screens/todo_page.dart';
-import 'screens/splash_screen.dart'; // Ensure you have this file
+import 'package:permission_handler/permission_handler.dart';
+
+import 'screens/splash_screen.dart';
 import 'services/notification_service.dart';
 
 void main() async {
-  // Ensure Flutter is ready
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize critical services before the app starts
-  await NotificationService.init();
+  await _initApp();
 
   runApp(const TodoApp());
+}
+
+Future<void> _initApp() async {
+  await NotificationService.init();
+
+  // 🔔 Android 13+ notification permission
+  await Permission.notification.request();
+
+  // ⚠️ IMPORTANT: scheduleExactAlarm is NOT always available via permission_handler
+  // So we guard it safely
+  final exactAlarmStatus = await Permission.scheduleExactAlarm.status;
+  if (!exactAlarmStatus.isGranted) {
+    await Permission.scheduleExactAlarm.request();
+  }
 }
 
 class TodoApp extends StatelessWidget {
@@ -32,8 +45,6 @@ class TodoApp extends StatelessWidget {
         brightness: Brightness.dark,
       ),
       themeMode: ThemeMode.system,
-
-      // Set the SplashScreen as the starting point
       home: const SplashScreen(),
     );
   }

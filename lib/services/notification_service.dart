@@ -7,7 +7,7 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin =
   FlutterLocalNotificationsPlugin();
 
-  /// INIT (IMPORTANT FIXED VERSION)
+  /// INIT
   static Future<void> init() async {
     tz.initializeTimeZones();
 
@@ -17,20 +17,10 @@ class NotificationService {
       android: androidInit,
     );
 
-    await _plugin.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: (response) {
-        // Handle action buttons
-        final payload = response.payload;
-
-        if (payload == 'snooze') {
-          // optional global handler
-        }
-      },
-    );
+    await _plugin.initialize(initSettings);
   }
 
-  // 🔔 ONE TIME NOTIFICATION
+  /// 🔔 ONE-TIME NOTIFICATION
   static Future<void> scheduleTask({
     required String id,
     required String title,
@@ -42,16 +32,18 @@ class NotificationService {
       title,
       tz.TZDateTime.from(time, tz.local),
       _notificationDetails(),
+
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+
+      // ✅ REQUIRED (THIS FIXES YOUR ERROR)
       uiLocalNotificationDateInterpretation:
       UILocalNotificationDateInterpretation.absoluteTime,
 
-      // 🔥 ACTION BUTTONS
       payload: id,
     );
   }
 
-  // 🔁 DAILY
+  /// 🔁 DAILY NOTIFICATION
   static Future<void> scheduleDaily({
     required String id,
     required String title,
@@ -90,15 +82,19 @@ class NotificationService {
       title,
       scheduled,
       _notificationDetails(),
+
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
+
+      // ✅ REQUIRED HERE TOO
       uiLocalNotificationDateInterpretation:
       UILocalNotificationDateInterpretation.absoluteTime,
+
+      matchDateTimeComponents: DateTimeComponents.time,
       payload: id,
     );
   }
 
-  // ⏰ SNOOZE (10 min)
+  /// ⏰ SNOOZE
   static Future<void> snooze({
     required String id,
     required String title,
@@ -113,12 +109,12 @@ class NotificationService {
     );
   }
 
-  // ❌ CANCEL
+  /// ❌ CANCEL
   static Future<void> cancel(String id) async {
     await _plugin.cancel(id.hashCode);
   }
 
-  // 🎯 NOTIFICATION UI + ACTION BUTTONS
+  /// 🎯 NOTIFICATION STYLE
   static NotificationDetails _notificationDetails() {
     return const NotificationDetails(
       android: AndroidNotificationDetails(
@@ -127,18 +123,6 @@ class NotificationService {
         channelDescription: 'Task reminders',
         importance: Importance.max,
         priority: Priority.high,
-        actions: <AndroidNotificationAction>[
-          AndroidNotificationAction(
-            'done',
-            'Done',
-            showsUserInterface: true,
-          ),
-          AndroidNotificationAction(
-            'snooze',
-            'Snooze 10m',
-            showsUserInterface: false,
-          ),
-        ],
       ),
     );
   }

@@ -40,7 +40,7 @@ dependencies:
   timezone:
   flutter_timezone: ^5.1.0
   flutter_native_splash:
-  uses-material-design: true
+  permission_handler:
 
 dev_dependencies:
   flutter_test:
